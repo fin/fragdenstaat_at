@@ -249,6 +249,13 @@ class FragDenStaat(FragDenStaatBase):
                 "propagate": True,
                 "handlers": ["console"],
             },
+            # Child logger only to attach the filter; propagates to
+            # froide_payment's console handler.
+            "froide_payment.provider.stripe": {
+                "level": "INFO",
+                "propagate": True,
+                "filters": ["downgrade_invalid_iban_errors"],
+            },
             "sentry.errors": {
                 "handlers": ["console"],
                 "propagate": False,
@@ -276,6 +283,9 @@ class FragDenStaat(FragDenStaatBase):
         "filters": {
             "require_debug_false": {"()": "django.utils.log.RequireDebugFalse"},
             "ignore_501": {"()": "fragdenstaat_at.theme.utils.Ignore501Errors"},
+            "downgrade_invalid_iban_errors": {
+                "()": "fragdenstaat_at.theme.utils.DowngradeInvalidIBANErrors"
+            },
         },
         "root": {"handlers": ["console"], "level": "WARNING"},
     }

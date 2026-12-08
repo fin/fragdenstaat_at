@@ -7,7 +7,7 @@
   "features": {
     "ghcr.io/devcontainers/features/node:1": {"version": "22"}
   },
-"postCreateCommand": "bash -c \"sudo chmod -R +777 /home/vscode/.local/share/uv && sudo chmod -R +777  /home/vscode/.local/share/pnpm && npm install -g pnpm@9.15 && pnpm setup && source /home/vscode/.bashrc && cd /workspaces/fds_at && mkdir -p /home/vscode/.local/share/pnpm && bash fragdenstaat_at/devsetup.sh\"",
+"postCreateCommand": "bash -c \"sudo chmod -R +777 /home/vscode/.local/share/uv && sudo chmod -R +777  /home/vscode/.local/share/pnpm && npm install -g pnpm@12.23.0 && pnpm setup && source /home/vscode/.bashrc && cd /workspaces/fds_at && mkdir -p /home/vscode/.local/share/pnpm && bash fragdenstaat_at/devsetup.sh\"",
   "forwardPorts": [8000, 5432, 9200],
   "portsAttributes": {
     "8000": {"label": "Django"},

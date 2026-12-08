@@ -31,12 +31,16 @@ fi
 
 check_versions() {
   if ! command -v uv > /dev/null 2>&1 || ! command -v pnpm > /dev/null 2>&1 ; then
-    echo "You need python, uv and pnpm 9 installed."
+    echo "You need python, uv and pnpm v12 installed."
     exit 1
   fi
 
-  if [[ "$(pnpm --version)" != 9.* ]]; then
-    echo "You need to have pnpm v9 installed, but are using $(pnpm --version)."
+  # froide and django-filingcabinet declare pnpm@12 in packageManager and ship a
+  # pnpm-workspace.yaml without a `packages:` field, which pnpm 9 rejects with
+  # "packages field missing or empty".
+  if [[ "$(pnpm --version)" != 12.* ]]; then
+    echo "You need to have pnpm v12 installed, but are using $(pnpm --version)."
+    echo "Run: npm install -g pnpm@12"
     exit 1
   fi
 }
@@ -153,50 +157,35 @@ upgrade_backend_repos() {
 }
 
 frontend() {
-  pnpm_version=$(pnpm --version)
-
-  if [[ $pnpm_version != 9.15* ]]; then
-    echo "You need to have pnpm@^9.15 installed"
-    exit 1
-  fi
-
   echo "Installing frontend dependencies..."
 
-  # we need to link globally since local linking adjusts the lockfile
-
-  # Install and link all frontend packages
-  for name in "${FRONTEND_DIR[@]}"; do
-    pushd "$name"
-    pnpm link --global
-    pnpm install
-    popd
-  done
-
-  # Link froide peer dependencies
-  for name in "${FROIDE_PEERS[@]}"; do
-    pushd "$name"
-    pnpm link --global "froide"
-    popd
-  done
-
-  # Setup main project and link dependencies
-  pushd "$MAIN"
-  pnpm install
   link_frontend_repos
-  popd
+
+  # Install main project dependencies
+  pnpm -C "$MAIN" install
 }
 
+# Link the sibling checkouts by path (as fragdenstaat_de does since its pnpm 12
+# upgrade) instead of `pnpm link --global`.
 link_frontend_repos() {
-  for name in "${FRONTEND[@]}"; do
-    pnpm link --global "$name"
+  # Link froide peer dependencies
+  for name in "${FROIDE_PEERS[@]}"; do
+    pnpm -C "./$name" link "$PWD/froide"
+  done
+
+  # Link dependencies and install their dependencies
+  pnpm -C "$MAIN" link "${FRONTEND_DIR[@]/#/$PWD/}"
+
+  for name in "${FRONTEND_DIR[@]}"; do
+    pnpm -C "$name" install
   done
 }
 
 upgrade_frontend_repos() {
   pushd "$MAIN"
   pnpm update "${FRONTEND[@]}"
-  link_frontend_repos
   popd
+  link_frontend_repos
 }
 
 messages() {

@@ -1,0 +1,10 @@
+allowBuilds:
+  '@parcel/watcher': false
+  '@sentry/cli': false
+  esbuild: false
+  exifreader: false
+blockExoticSubdeps: false # for filingcabinet through froide
+overrides:
+  '@okfde/filingcabinet': link:../django-filingcabinet
+  froide: link:../froide
+  froide_payment: link:../froide-payment

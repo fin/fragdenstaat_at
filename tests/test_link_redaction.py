@@ -15,6 +15,9 @@ from froide.helper.text_utils import redact_plaintext
         "https://ftapi.com/download/abc-123",
         "https://cloud.example.at/s/AbC123xyz",
         "https://cloud.example.at/index.php/s/AbC123xyz/download?path=%2F",
+        "https://cryptshare.behoerde.gv.at/download?id=abc-123",
+        "https://behoerde.cryptshare.at/de/download?id=abc-123",
+        "https://cs-CryptShare01.example.at/download1.php?id=abc-123",
     ],
 )
 @pytest.mark.parametrize(
@@ -45,6 +48,8 @@ def test_username_is_redacted():
         "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen",
         "https://www.parlament.gv.at/gegenstand/XXVII/I/2238",
         "https://www.notftapi.com/download/1",
+        "https://www.cryptshare.com",
+        "https://www.example.at/hilfe/cryptshare/anleitung",
         "Alle Benutzer:innen finden das online.",
     ],
 )

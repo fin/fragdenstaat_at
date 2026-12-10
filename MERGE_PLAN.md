@@ -279,7 +279,8 @@ populated — `514038b` — but the six froide-rendered keys point at AT help pa
 that must be confirmed to exist; §9.0.)
 
 `custom_replacements` has DE's `Benutzer:` and `ticketKey=` patterns plus AT-only
-ones for `zustellReferenz=`, `we.tl`, `services.sendhybrid.com`, `ftapi.com` and Nextcloud `/s/` links
+ones for `zustellReferenz=`, `we.tl`, `services.sendhybrid.com`, `ftapi.com`, Nextcloud `/s/` links
+and any host containing `cryptshare` (only with a path, so a bare vendor link stays)
 (`tests/test_link_redaction.py`). DE's `noreply@online-projektportal.de` in
 `hide_content_funcs` was deliberately not taken. Known gap: froide's
 `replace_custom` only replaces the first match per pattern, so a second, different

@@ -908,6 +908,10 @@ class FragDenStaatBase(German, Base):
                     rec(r"(https?://(?:[\w\-]+\.)*ftapi\.com/[^\s<>]+)"),
                     # Nextcloud/ownCloud shares: https://cloud.example.at/s/<token>
                     rec(r"(https?://[^\s<>]+/s/[^\s<>]+)"),
+                    # Cryptshare servers, whatever the organisation calls the
+                    # host (cryptshare.<org>.at, <org>.cryptshare.at, ...); a
+                    # path is required so a bare link to the vendor stays
+                    rec(r"(https?://[\w.\-]*cryptshare[\w.\-]*/[^\s<>]+)"),
                     rec(r"(https://wetransfer.com/downloads/.*)"),
                     rec(r"(https://send.firefox.com/download/.*)"),
                 ],

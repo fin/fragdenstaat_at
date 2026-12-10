@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.db.models import Q
 from django.utils import timezone
 
 from froide.helper.email_sending import EmailContent
@@ -100,6 +101,79 @@ class StaleClassificationReminderMiddleware:
         if not should_send_classification_reminder(foirequest.last_message):
             return False
         return None
+
+
+FUNDING_MESSAGE_INTENTS = frozenset(
+    [
+        # requests
+        "foirequest/emails/message_received_notification",
+        "foirequest/emails/request_update",
+        "foirequest/emails/became_overdue",
+        "foirequest/emails/became_asleep",
+        "foirequest/emails/classification_reminder",
+        "foirequest/emails/confirm_foi_request_sent",
+        "foirequest/emails/confirm_foi_message_sent",
+        "foirequest/emails/confirm_foi_project_created",
+        "foirequest/emails/public_body_suggestion_received",
+        "foirequest/emails/non_foi",
+        # following, alerts, guidance
+        "follow/emails/update_follower",
+        "follow/emails/batch_update_follower",
+        "follow/emails/confirm_follow",
+        "searchalert/emails/alert_update",
+        "searchalert/emails/confirm_subscribe",
+        "guide/emails/new_guidance",
+        # account
+        "account/emails/confirmation_mail",
+        "account/emails/account_reminder",
+        "account/emails/confirm_action",
+        "account/emails/change_email",
+        "account/emails/add_to_group",
+        "account/emails/verify_vip",
+        "account/emails/future_cancel_user",
+    ]
+)
+
+
+def is_recurring_donor(context):
+    """True if the recipient currently has a running recurring donation.
+
+    ``Donor.recurring_amount`` is maintained by ``fds_donation.recurrence`` and
+    only counts uncancelled recurrences with at least one completed donation.
+    Match on the linked user first, then on the address the mail goes to, since
+    many donors are not linked to an account.
+    """
+    from fragdenstaat_at.fds_donation.models import Donor
+
+    user = context.get("user")
+    email = context.get("email") or getattr(user, "email", "")
+    query = Q()
+    if user is not None and getattr(user, "pk", None):
+        query |= Q(user=user)
+    if email:
+        query |= Q(email__iexact=email)
+    if not query:
+        return False
+    return Donor.objects.filter(query, recurring_amount__gt=0).exists()
+
+
+class FundingMessageMiddleware:
+    """Flag selected transactional mails for the funding message in the footer.
+
+    ``emails/footer.txt`` / ``emails/footer.html`` are shared by every mail and
+    cannot tell which intent they are rendered for, so the decision is made
+    here and passed down as ``show_funding_message`` / ``is_recurring_donor``.
+    Mails sent outside the registry (password reset, invites) never get the
+    flag.
+    """
+
+    def get_context(self, mail_intent, context):
+        if mail_intent not in FUNDING_MESSAGE_INTENTS:
+            return None
+        return {
+            "show_funding_message": True,
+            "is_recurring_donor": is_recurring_donor(context),
+        }
 
 
 class FeedbackIdMailMiddleware:

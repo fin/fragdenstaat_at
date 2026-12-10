@@ -5,6 +5,14 @@ FragDenStaat.at
 Abbestellen: {{ unsubscribe_url }}
 
 {% endif %}
+{% comment %}
+Funding message, only in mails FundingMessageMiddleware (fds_mailing) flags.
+Each branch must end with a blank line, to separate it from what follows.
+{% endcomment %}{% if show_funding_message %}{% if is_recurring_donor %}{# message for current recurring donors; empty = none #}{% else %}
+Ihnen gefällt unser Service? Eine Spende oder Dauerauftrag würde uns helfen, unsere Teilzeitkraft zu halten:
+https://fragdenstaat.at/spenden/
+
+{% endif %}{% endif %}
 
 Impressum
 

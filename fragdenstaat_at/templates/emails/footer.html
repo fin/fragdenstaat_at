@@ -1,3 +1,4 @@
 {% extends "emails/footer.html" %}
 {% block content %}FragDenStaat.at<br/><br/>
+{% if show_funding_message %}{% if is_recurring_donor %}{# message for current recurring donors; empty = none #}{% else %}Ihnen gefällt unser Service? Eine Spende oder Dauerauftrag würde uns helfen, unsere Teilzeitkraft zu halten: <a href="https://fragdenstaat.at/spenden/">Spende einrichten</a><br/><br/>{% endif %}{% endif %}
 {% endblock %}

@@ -1,4 +1,1 @@
-- Email footer: Content verlinken (spenden? about?)
-- Froide Settings überarbeiten
-- Grußformeln überarbeiten
-- Deadlineberechnung doublechecken
+- Bug (Stand d0d6248bd4366291f88f20714db1f36e9e76dd3b): Donor.has_active_subscription() (fds_donation/models.py) filtert auf canceled__isnull=False, liefert also True für Spender*innen mit *gekündigtem* Abo. Einziger Aufrufer DonorDonationActionView.get_form (fds_donation/views.py) wählt deshalb für Gekündigte "recurring" vor. Prüfen, was gemeint ist (vgl. DE), dann Filter oder Aufrufer korrigieren.

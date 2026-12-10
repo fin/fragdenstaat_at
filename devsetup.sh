@@ -54,6 +54,16 @@ pull_current() {
   fi
 }
 
+# GitHub owner to clone a sibling repo from. Must match the git source pinned in
+# pyproject.toml: the editable sibling checkout overrides that pin, so cloning
+# froide-fax from okfde silently runs code without AT's changes (FaxOverride).
+repo_owner() {
+  case "$1" in
+    froide-fax) echo fin ;;
+    *) echo okfde ;;
+  esac
+}
+
 pull() {
   echo "Cloning / installing $MAIN"
 
@@ -67,7 +77,7 @@ pull() {
 
   for name in "${REPOS[@]}"; do
     if [ ! -d $name ]; then
-      git clone git@github.com:okfde/$name.git
+      git clone git@github.com:$(repo_owner "$name")/$name.git
     else
       pushd $name
         pull_current
@@ -201,7 +211,9 @@ upgrade_frontend_repos() {
 
 messages() {
   source $MAIN/.venv/bin/activate
-  python $MAIN/manage.py compilemessages -l de,de_AT -i node_modules -i .venv
+  # one -l per locale: "-l de,de_AT" is taken as a single (nonexistent) locale
+  # and compiles nothing, without an error
+  python $MAIN/manage.py compilemessages -l de -l de_AT -i node_modules -i .venv
 }
 
 forall() {

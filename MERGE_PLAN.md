@@ -338,6 +338,19 @@ banner, the Schriftformerfordernis fax prompt.
 (Austrian press-law chase-up — genuinely AT-specific law), homepage snippets,
 reworked signup confirmation emails.
 
+**AT-only: funding message in transactional mail footers.** `emails/footer.txt`
+(and `footer.html`, used only by the signup confirmation) carry a funding-message
+block gated on `show_funding_message`, with an `is_recurring_donor` branch that is
+empty by default. The footer cannot see which mail it is rendered in, so
+`fds_mailing.middleware.FundingMessageMiddleware` sets both flags for the intents
+in `FUNDING_MESSAGE_INTENTS` (request notifications/reminders, follow, search
+alerts, guidance, account mails; not the newsletter ones). "Recurring donor" =
+a `Donor` matched by user or email with `recurring_amount > 0`. Mails sent outside
+`mail_registry` (password reset, team/org invites) never get the flag. The wording
+lives in the two footer templates. Tests: `fds_mailing/tests/test_funding_message.py`.
+Note: AT's `templates/emails/footer.txt` shadows `theme/templates/emails/footer.txt`
+(project `DIRS` beat app dirs), which is therefore dead.
+
 ⚠️ **The footer exists twice and the template is the dead copy.** The live site
 renders the CMS static alias (migrated in `fds_cms/0006`) via
 `{% static_alias "footer" %}` in `base.html`. Editing `templates/footer.html` has

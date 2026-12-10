@@ -23,6 +23,7 @@ class FdsMailingConfig(AppConfig):
         from .middleware import (
             EmailTemplateMiddleware,
             FeedbackIdMailMiddleware,
+            FundingMessageMiddleware,
             StaleClassificationReminderMiddleware,
         )
         from .utils import handle_bounce
@@ -30,4 +31,5 @@ class FdsMailingConfig(AppConfig):
         mail_middleware_registry.register(EmailTemplateMiddleware())
         mail_middleware_registry.register(StaleClassificationReminderMiddleware())
         mail_middleware_registry.register(FeedbackIdMailMiddleware())
+        mail_middleware_registry.register(FundingMessageMiddleware())
         email_bounced.connect(handle_bounce)

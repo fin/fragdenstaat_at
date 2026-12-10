@@ -898,6 +898,16 @@ class FragDenStaatBase(German, Base):
                     rec(r"(?:Kennwort|Passwort) (?:ist|lautet): (.*)"),
                     rec(r"(?:Kennwort|Passwort): (.*)"),
                     rec(r"Token: ([A-Z0-9]+)"),
+                    rec(r"Benutzer: ([\w+.\-]+)"),
+                    # Download links that work for anyone who has the URL
+                    rec(r"(https?://[^\s<>]+ticketKey=[^\s<>]+)"),
+                    rec(r"(https?://[^\s<>]+zustellReferenz=[^\s<>]+)"),
+                    rec(r"(https?://we\.tl/[^\s<>]+)"),
+                    rec(r"(https?://services\.sendhybrid\.com/[^\s<>]+)"),
+                    # FTAPI customers each get their own subdomain
+                    rec(r"(https?://(?:[\w\-]+\.)*ftapi\.com/[^\s<>]+)"),
+                    # Nextcloud/ownCloud shares: https://cloud.example.at/s/<token>
+                    rec(r"(https?://[^\s<>]+/s/[^\s<>]+)"),
                     rec(r"(https://wetransfer.com/downloads/.*)"),
                     rec(r"(https://send.firefox.com/download/.*)"),
                 ],

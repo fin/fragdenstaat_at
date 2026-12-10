@@ -278,6 +278,16 @@ banking deep links AT deleted from its templates. (`content_urls` is now fully
 populated — `514038b` — but the six froide-rendered keys point at AT help pages
 that must be confirmed to exist; §9.0.)
 
+`custom_replacements` has DE's `Benutzer:` and `ticketKey=` patterns plus AT-only
+ones for `zustellReferenz=`, `we.tl`, `services.sendhybrid.com`, `ftapi.com` and Nextcloud `/s/` links
+(`tests/test_link_redaction.py`). DE's `noreply@online-projektportal.de` in
+`hide_content_funcs` was deliberately not taken. Known gap: froide's
+`replace_custom` only replaces the first match per pattern, so a second, different
+link of the same kind in one message stays public until that is fixed upstream.
+`manage.py redact_links` (AT-only, `theme/management/commands/`) covers that and
+messages stored before a pattern was added: it lists what is still visible and
+asks per pattern whether to redact all, some or none. Start with `--dry-run`.
+
 *From DE:* `django-cookie-consent`, `django-datashow`, `django-flowcontrol`,
 `USER_LANGUAGES`/`de-ls`, `CELERY_TASK_ROUTES`, `query_preprocessor`,
 `FLOWCONTROL_TEMPLATE_FILTERS`, `XFrameOptionsCSPMiddleware`.
